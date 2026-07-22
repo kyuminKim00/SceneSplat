@@ -48,6 +48,11 @@ def parse_args():
         help="Override device string such as cpu or cuda:0.",
     )
     parser.add_argument(
+        "--disable-flash",
+        action="store_true",
+        help="Disable flash attention in the configured backbone.",
+    )
+    parser.add_argument(
         "--dump-json",
         default=None,
         help="Optional path to save a JSON summary of produced features.",
@@ -96,6 +101,8 @@ def _resolve_saved_backbone_path(inferencer, scene_name):
 def main():
     args = parse_args()
     cfg = Config.fromfile(args.config)
+    if args.disable_flash:
+        cfg.model.backbone.enable_flash = False
     feat_keys = cfg.get("feat_keys", None)
     if not feat_keys:
         raise KeyError("Inference config must define `feat_keys`.")
